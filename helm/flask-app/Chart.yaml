@@ -1,0 +1,14 @@
+apiVersion: v2
+name: flask-app
+description: A Helm chart to deploy the Flask sample app on Amazon EKS
+type: application
+# version  -> the chart version (bump on chart changes)
+# appVersion -> the version of the application contained in the chart
+version: 0.1.0
+appVersion: "1.0.0"
+maintainers:
+  - name: Janani Mukkoti
+keywords:
+  - flask
+  - eks
+  - kubernetes

@@ -1,0 +1,18 @@
+flowchart LR
+    Dev[Developer] -->|git push| GH[GitHub<br/>Actions CI/CD]
+    GH -->|docker build| Docker[Docker Image]
+    Docker -->|push tag=git sha| ECR[(Amazon ECR)]
+    GH -->|helm upgrade --install| EKS
+
+    subgraph EKS[Amazon EKS Cluster]
+        direction TB
+        Helm[Helm Release] --> Deploy[Deployment<br/>2+ replicas]
+        Deploy --> Pods[Flask Pods<br/>gunicorn :8000]
+        HPA[HPA<br/>CPU target] -.scales.-> Deploy
+        SVC[Service<br/>ClusterIP] --> Pods
+        ING[Ingress<br/>AWS LB Controller] --> SVC
+    end
+
+    ECR -.image pull.-> Pods
+    ALB[Application<br/>Load Balancer] --> ING
+    User[End User] -->|HTTP| ALB

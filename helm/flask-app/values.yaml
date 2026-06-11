@@ -1,0 +1,80 @@
+# Default values for the flask-app chart.
+# Override these on the command line or via a custom values file.
+
+# Number of pod replicas (ignored when autoscaling.enabled is true).
+replicaCount: 2
+
+image:
+  # Container image repository. In CI this is set to the ECR repo URL.
+  repository: flask-app
+  # Image tag. CI overrides this with the git SHA via --set image.tag=<sha>.
+  tag: latest
+  pullPolicy: IfNotPresent
+
+# Optional image pull secrets for private registries.
+imagePullSecrets: []
+
+nameOverride: ""
+fullnameOverride: ""
+
+# Container port the app listens on (gunicorn bind).
+containerPort: 8000
+
+service:
+  type: ClusterIP
+  port: 80
+
+# Non-sensitive configuration rendered into a ConfigMap and exposed as env vars.
+config:
+  APP_ENVIRONMENT: "dev"
+  APP_MESSAGE: "Hello from Flask on Amazon EKS!"
+  APP_VERSION: "1.0.0"
+
+# Resource requests/limits. Requests are required for HPA CPU targeting.
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+# Liveness/readiness probes hit the app's /health endpoint.
+probes:
+  path: /health
+
+# Ingress backed by the AWS Load Balancer Controller (ALB).
+ingress:
+  enabled: true
+  className: alb
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}]'
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+    alb.ingress.kubernetes.io/healthcheck-protocol: HTTP
+    alb.ingress.kubernetes.io/success-codes: "200"
+  # host: flask.example.com   # optional; leave empty for a path-only rule
+  host: ""
+  path: /
+  pathType: Prefix
+
+# Horizontal Pod Autoscaler (requires Metrics Server).
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+# Pod-level security hardening (matches the non-root Docker image).
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL

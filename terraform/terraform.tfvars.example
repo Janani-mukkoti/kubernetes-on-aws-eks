@@ -1,0 +1,22 @@
+# Copy this file to terraform.tfvars and adjust values as needed.
+# Do NOT commit terraform.tfvars if it contains environment-specific data.
+
+aws_region      = "us-east-1"
+project         = "kubernetes-on-aws-eks"
+environment     = "dev"
+cluster_name    = "flask-eks"
+cluster_version = "1.30"
+
+# Networking
+vpc_cidr             = "10.0.0.0/16"
+public_subnet_cidrs  = ["10.0.0.0/20", "10.0.16.0/20"]
+private_subnet_cidrs = ["10.0.32.0/20", "10.0.48.0/20"]
+
+# Node group
+node_instance_types = ["t3.medium"]
+node_desired_size   = 2
+node_min_size       = 2
+node_max_size       = 4
+
+# ECR
+ecr_repository_name = "flask-app"

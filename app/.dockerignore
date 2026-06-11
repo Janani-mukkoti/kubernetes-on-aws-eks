@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Tooling / metadata
+.git/
+.gitignore
+*.md
+.DS_Store
+
+# Tests / local artifacts
+.pytest_cache/
+.coverage
