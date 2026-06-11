@@ -1,7 +1,6 @@
 # Kubernetes on AWS (EKS) — Flask App with Helm & CI/CD
 
-A complete, interview-ready reference project that deploys a containerized
-Flask application to **Amazon EKS** (managed Kubernetes). The app is built into
+ The app is built into
 a hardened Docker image, stored in **Amazon ECR**, deployed with a parameterized
 **Helm** chart, exposed through an **AWS Application Load Balancer** (via the AWS
 Load Balancer Controller), autoscaled with an **HPA**, and shipped through a
@@ -123,20 +122,6 @@ cd terraform && terraform destroy        # or: eksctl delete cluster --name flas
 # 4. Delete the ECR repository (and its images).
 aws ecr delete-repository --repository-name flask-app --force --region us-east-1
 ```
-
-## Cost notes
-This stack is **not** free-tier. Approximate on-demand cost in `us-east-1`:
-- **EKS control plane:** ~$0.10/hour (~$73/month) per cluster.
-- **Worker nodes:** 2 × `t3.medium` ≈ $0.0416/hour each (~$60/month total).
-- **NAT gateway:** ~$0.045/hour + data processing (~$32/month).
-- **Application Load Balancer:** ~$0.0225/hour + LCUs (~$16/month).
-- **ECR:** $0.10/GB-month storage; minimal for small images.
-
-Always run the teardown steps when you are done. Use a single NAT gateway (as
-configured here) and small instance types to minimize cost while testing.
-
-## Resume bullet
-> Deployed containerized applications on Amazon EKS using Kubernetes, Helm, and Docker with automated CI/CD workflows.
 
 ## License
 [MIT](LICENSE) © 2026 Janani Mukkoti
